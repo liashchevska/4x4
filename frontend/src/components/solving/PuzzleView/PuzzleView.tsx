@@ -1,5 +1,5 @@
 import puzzles from "@/services/puzzleService";
-import type { GuessedGroup, Word } from "@/types";
+import { type GuessResult, type GuessedGroup, type Word } from "@/types";
 import axios from "axios";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router";
@@ -12,9 +12,19 @@ export function PuzzleView() {
   const [words, setWords] = useState<Word[]>([]);
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [guessHistory, setGuessHistory] = useLocalStorage<Set<string>[]>("history", []);
-  // prettier-ignore
-  const [correctlyGuessed, setCorrectlyGuessed] = useLocalStorage<GuessedGroup[]>("guessed", []);
+  const [guessHistory, setGuessHistory] = useLocalStorage<GuessResult[]>("history", []);
+
+  const correctlyGuessed = useMemo(
+    () =>
+      guessHistory
+        .filter((guess) => guess.correct && guess.group !== null)
+        .map((guess) => guess.group!),
+    [guessHistory]
+  );
+
+  const alreadyTried = useMemo(() => {
+    return guessHistory.some((guess) => areSetsEqual(guess.selectedIds, selectedIds));
+  }, [guessHistory, selectedIds]);
 
   useEffect(() => {
     if (!id) {
@@ -38,32 +48,31 @@ export function PuzzleView() {
     const alreadyGuessedIds = new Set(
       correctlyGuessed.flatMap((guess) => [...guess.words])
     );
+
     return words.filter(({ id }) => !alreadyGuessedIds.has(id));
   }, [words, correctlyGuessed]);
 
-  // const isGaveOver = useMemo(() => {}, [mistakeCount, remainingWords]);
+  // const isGameOver = useMemo(() => {}, [mistakeCount, remainingWords]);
 
   const guessGroup = async () => {
-    if (guessHistory.some((guess) => areSetsEqual(guess, selectedIds))) {
-      console.log("Already guessed!"); // [add] display message
+    if (alreadyTried) {
+      console.log("Already tried this combination."); // [add] display message
       return;
     }
 
-    setGuessHistory([...guessHistory, selectedIds]);
-
     try {
       const response = await puzzles.guessGroup(id!, selectedIds);
-      if (response.data.correct) {
-        setCorrectlyGuessed([...correctlyGuessed, response.data.group]);
-        setSelectedIds(new Set());
-      }
-      // [add] handle incorrect & oneway
+      const group = response.data.group
+        ? { ...response.data.group, words: new Set(response.data.group.words) }
+        : null;
+
+      setGuessHistory((prev) => [...prev, { ...response.data, selectedIds, group }]);
+      setSelectedIds((prev) => (response.data.correct ? new Set() : prev));
     } catch (e) {
-      // [add] handle server errors
+      console.log(e); // [add] handle server errors
     }
   };
 
-  const alreadyGuessed = guessHistory.some((item) => areSetsEqual(item, selectedIds));
   return (
     <>
       <Grid
@@ -71,10 +80,10 @@ export function PuzzleView() {
         selectedIds={selectedIds}
         onSelectionChange={setSelectedIds}
       />
-      <button disabled={selectedIds.size !== 4 || alreadyGuessed} onClick={guessGroup}>
+      <button disabled={selectedIds.size !== 4 || alreadyTried} onClick={guessGroup}>
         submit
       </button>
-      {alreadyGuessed && <p>Already guessed!</p>}
+      {alreadyTried && <span>already tried this combo. [isOneAway] .</span>}
     </>
   );
 }

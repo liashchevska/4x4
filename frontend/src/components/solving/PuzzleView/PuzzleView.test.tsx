@@ -112,14 +112,21 @@ describe("PuzzleView", () => {
   });
 
   it("saves solving progress to local storage", async () => {
-    const { submitGuess } = setup();
     const wordsInAGuess = words.slice(0, GROUP_SIZE);
+    const selectedIds = new Set(wordsInAGuess.map((word) => word.id));
+
+    const data = {
+      correct: true,
+      oneaway: false,
+      group: group,
+    };
+
+    vi.mocked(puzzles.guessGroup, { partial: true }).mockResolvedValue({ data });
+
+    const { submitGuess } = setup();
     await submitGuess(wordsInAGuess);
 
-    const guessed = localStorage.getItem("guessed");
-    expect(guessed).toEqual(serialize([group]));
-
     const history = localStorage.getItem("history");
-    expect(history).toEqual(serialize([new Set(wordsInAGuess.map((item) => item.id))]));
+    expect(history).toEqual(serialize([{ ...data, selectedIds }]));
   });
 });

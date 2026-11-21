@@ -12,7 +12,7 @@ function deserialize<T>(value: string, initialValue: T): T {
     if (!value) return initialValue;
 
     return JSON.parse(value, (k, v) => {
-      if (v && v.__type === "Set") {
+      if (v && typeof v === "object" && v.__type === "Set") {
         return new Set(v.values);
       }
       return v;

@@ -25,3 +25,10 @@ export type GuessedGroup = {
   title: string;
   words: Set<string>;
 };
+
+export type GuessResult = {
+  selectedIds: Set<string>;
+  correct: boolean;
+  oneaway: boolean;
+  group: GuessedGroup | null;
+};
