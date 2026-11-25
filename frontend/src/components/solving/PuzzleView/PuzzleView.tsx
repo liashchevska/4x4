@@ -9,6 +9,8 @@ import { useLocalStorage } from "@/hooks/useLocalStorage";
 
 export function PuzzleView() {
   const { id } = useParams();
+const [isLoading, setIsLoading] = useState(true);
+
   const [words, setWords] = useState<Word[]>([]);
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -27,9 +29,13 @@ export function PuzzleView() {
   }, [guessHistory, selectedIds]);
 
   useEffect(() => {
+    setIsLoading(true);
+
     if (!id) {
+      setIsLoading(false);
       return; // [add] handle missing id
     }
+
     const fetchPuzzle = async () => {
       try {
         const response = await puzzles.get(id);
@@ -38,6 +44,8 @@ export function PuzzleView() {
         if (axios.isAxiosError(e)) {
           console.log(e); // [add] handle 404 not found
         }
+      } finally {
+        setIsLoading(false);
       }
     };
 
@@ -84,6 +92,7 @@ export function PuzzleView() {
         submit
       </button>
       {alreadyTried && <span>already tried this combo. [isOneAway] .</span>}
+      {isLoading && <p>loading...</p>}
     </>
   );
 }

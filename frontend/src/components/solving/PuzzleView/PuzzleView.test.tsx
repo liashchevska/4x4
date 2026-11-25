@@ -129,4 +129,12 @@ describe("PuzzleView", () => {
     const history = localStorage.getItem("history");
     expect(history).toEqual(serialize([{ ...data, selectedIds }]));
   });
+
+  it("displays loading status when fetching puzzle data", () => {
+    vi.mocked(puzzles.get).mockReturnValue(new Promise(() => {}));
+
+    render(<PuzzleView />);
+
+    expect(screen.getByText("loading...")).toBeInTheDocument();
+  });
 });
