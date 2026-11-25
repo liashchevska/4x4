@@ -128,13 +128,25 @@ describe("PuzzleView", () => {
 
     const history = localStorage.getItem("history");
     expect(history).toEqual(serialize([{ ...data, selectedIds }]));
+
+    const mistakeCount = localStorage.getItem("mistakeCount");
+    expect(mistakeCount).toEqual("0");
   });
 
   it("displays loading status when fetching puzzle data", () => {
     vi.mocked(puzzles.get).mockReturnValue(new Promise(() => {}));
-
     render(<PuzzleView />);
-
     expect(screen.getByText("loading...")).toBeInTheDocument();
+  });
+
+  it("displays the remaining tries", async () => {
+    vi.mocked(puzzles.guessGroup, { partial: true }).mockResolvedValue({
+      data: { correct: false },
+    });
+
+    const { submitGuess } = setup();
+    await submitGuess(words.slice(1, 5));
+
+    expect(screen.getByText(/tries left: 3/i)).toBeInTheDocument();
   });
 });

@@ -6,6 +6,7 @@ import { useParams } from "react-router";
 import { Grid } from "../Grid";
 import { areSetsEqual } from "@/utils/utils";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { MAX_MISTAKES } from "@/constants";
 
 export function PuzzleView() {
   const { id } = useParams();
@@ -15,6 +16,7 @@ const [isLoading, setIsLoading] = useState(true);
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [guessHistory, setGuessHistory] = useLocalStorage<GuessResult[]>("history", []);
+  const [mistakeCount, setMistakeCount] = useLocalStorage("mistakeCount", 0);
 
   const correctlyGuessed = useMemo(
     () =>
@@ -76,6 +78,7 @@ const [isLoading, setIsLoading] = useState(true);
 
       setGuessHistory((prev) => [...prev, { ...response.data, selectedIds, group }]);
       setSelectedIds((prev) => (response.data.correct ? new Set() : prev));
+      setMistakeCount((prev) => (response.data.correct ? prev : prev + 1));
     } catch (e) {
       console.log(e); // [add] handle server errors
     }
@@ -93,6 +96,7 @@ const [isLoading, setIsLoading] = useState(true);
       </button>
       {alreadyTried && <span>already tried this combo. [isOneAway] .</span>}
       {isLoading && <p>loading...</p>}
+      <p>Tries left: {MAX_MISTAKES - mistakeCount}</p>
     </>
   );
 }

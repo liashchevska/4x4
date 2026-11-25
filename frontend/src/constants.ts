@@ -1,6 +1,7 @@
 import type { GuessedGroup, Word } from "./types";
 
 export const GROUP_SIZE = 4;
+export const MAX_MISTAKES = 4
 // [add] error messages
 
 // Test fixtures
