@@ -1,5 +1,12 @@
 import puzzles from "@/services/puzzleService";
-import { type GuessResult, type GuessedGroup, type Word } from "@/types";
+import {
+  GameStatus as Status,
+  type GameStatus as StatusType,
+  type GuessResult,
+  type GuessedGroup,
+  type Word,
+  GameStatus,
+} from "@/types";
 import axios from "axios";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router";
@@ -10,7 +17,7 @@ import { MAX_MISTAKES } from "@/constants";
 
 export function PuzzleView() {
   const { id } = useParams();
-const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
 
   const [words, setWords] = useState<Word[]>([]);
 
@@ -62,7 +69,12 @@ const [isLoading, setIsLoading] = useState(true);
     return words.filter(({ id }) => !alreadyGuessedIds.has(id));
   }, [words, correctlyGuessed]);
 
-  // const isGameOver = useMemo(() => {}, [mistakeCount, remainingWords]);
+  const gameStatus: StatusType =
+    remainingWords.length === 0
+      ? Status.SOLVED
+      : mistakeCount >= MAX_MISTAKES
+        ? Status.UNSOLVED
+        : Status.PLAYING;
 
   const guessGroup = async () => {
     if (alreadyTried) {
@@ -91,12 +103,18 @@ const [isLoading, setIsLoading] = useState(true);
         selectedIds={selectedIds}
         onSelectionChange={setSelectedIds}
       />
-      <button disabled={selectedIds.size !== 4 || alreadyTried} onClick={guessGroup}>
+      <button
+        disabled={
+          selectedIds.size !== 4 || alreadyTried || gameStatus !== GameStatus.PLAYING
+        }
+        onClick={guessGroup}
+      >
         submit
       </button>
-      {alreadyTried && <span>already tried this combo. [isOneAway] .</span>}
+      {alreadyTried && <p>already tried this combo.</p>}
+      <p>tries left: {MAX_MISTAKES - mistakeCount}</p>
+      <p>status {gameStatus} </p>
       {isLoading && <p>loading...</p>}
-      <p>Tries left: {MAX_MISTAKES - mistakeCount}</p>
     </>
   );
 }

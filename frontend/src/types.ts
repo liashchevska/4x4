@@ -32,3 +32,11 @@ export type GuessResult = {
   oneaway: boolean;
   group: GuessedGroup | null;
 };
+
+export const GameStatus = {
+  SOLVED: "solved",
+  PLAYING: "playing",
+  UNSOLVED: "unsolved",
+} as const;
+
+export type GameStatus = (typeof GameStatus)[keyof typeof GameStatus];
