@@ -5,6 +5,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import DateTime, ForeignKey, Uuid, String
 from datetime import UTC, datetime
 from enum import Enum
+from random import Random
 
 WORDS_PER_GROUP = 4
 
@@ -32,7 +33,9 @@ class Puzzle(Base):
 
     @property
     def words(self) -> list["Word"]:
-        return [word for group in self.groups for word in group.words]
+        random = Random(self.id.hex)
+        word_list = [word for group in self.groups for word in group.words]
+        return random.sample(word_list, len(word_list))
 
     @classmethod
     def create(cls, session: Session, *, group_list: list) -> "Puzzle":
@@ -57,7 +60,9 @@ class Puzzle(Base):
             group_result = group.guess(guess)
 
             if group_result != GuessResult.INCORRECT:
-                return group_result, group if group_result == GuessResult.CORRECT else None
+                return group_result, (
+                    group if group_result == GuessResult.CORRECT else None
+                )
 
         return group_result, None
 
