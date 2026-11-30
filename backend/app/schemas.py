@@ -12,7 +12,7 @@ from app.models import GuessResult
 class WordRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: int
+    id: UUID
     text: str
 
 
@@ -27,7 +27,7 @@ class GroupIn(GroupBase[str]):
     pass
 
 
-class GroupOut(GroupBase[int]):
+class GroupOut(GroupBase[UUID]):
     pass
 
 
@@ -65,7 +65,7 @@ class PuzzleRead(BaseModel):
 
 
 class GuessIn(BaseModel):
-    words: Annotated[list[int], Field(min_length=4, max_length=4)]
+    words: Annotated[list[UUID], Field(min_length=4, max_length=4)]
 
 
 class GuessOut(BaseModel):

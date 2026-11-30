@@ -37,14 +37,15 @@ def test_retrieve_puzzle_invalid_id(client):
 
 def test_guess_correct_guess(client, puzzle):
     group = puzzle.groups[0]
-    guess = {"words": group.word_ids}
+    uuids_as_str = [str(id) for id in group.word_ids]
+    guess = {"words": uuids_as_str}
     response = client.post(f"/puzzles/{puzzle.id}/guess", json=guess)
 
     assert response.status_code == 200
 
     actual = response.json()
     expected = {
-        "group": {"title": group.title, "words": group.word_ids},
+        "group": {"title": group.title, "words": uuids_as_str},
         "correct": True,
         "oneaway": False,
     }
@@ -54,8 +55,8 @@ def test_guess_correct_guess(client, puzzle):
 
 def test_guess_oneaway_guess(client, puzzle):
     group = puzzle.groups[0]
-    guess = {"words": group.word_ids}
-    guess["words"][0] = -1
+    guess = {"words": [str(id) for id in group.word_ids]}
+    guess["words"][0] = str(uuid4())
 
     response = client.post(f"/puzzles/{puzzle.id}/guess", json=guess)
 
@@ -72,7 +73,7 @@ def test_guess_oneaway_guess(client, puzzle):
 
 
 def test_guess_incorrect_guess(client, puzzle):
-    guess = {"words": [-1] * 4}
+    guess = {"words": [str(uuid4())] * 4}
     response = client.post(f"/puzzles/{puzzle.id}/guess", json=guess)
 
     assert response.status_code == 200
