@@ -40,3 +40,8 @@ export const GameStatus = {
 } as const;
 
 export type GameStatus = (typeof GameStatus)[keyof typeof GameStatus];
+
+export type SolvedGroup = {
+  title: string;
+  words: Word[];
+};

@@ -3,7 +3,6 @@ import {
   GameStatus as Status,
   type GameStatus as StatusType,
   type GuessResult,
-  type GuessedGroup,
   type Word,
   GameStatus,
 } from "@/types";
@@ -14,12 +13,17 @@ import { Grid } from "../Grid";
 import { areSetsEqual } from "@/utils/utils";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { MAX_MISTAKES } from "@/constants";
+import { SolvedGroups } from "../SolvedGroup";
 
 export function PuzzleView() {
   const { id } = useParams();
   const [isLoading, setIsLoading] = useState(true);
 
   const [words, setWords] = useState<Word[]>([]);
+  const wordsById = useMemo(
+    () => Object.fromEntries(words.map(({ id, text }) => [id, text])),
+    [words]
+  );
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [guessHistory, setGuessHistory] = useLocalStorage<GuessResult[]>("history", []);
@@ -69,6 +73,18 @@ export function PuzzleView() {
     return words.filter(({ id }) => !alreadyGuessedIds.has(id));
   }, [words, correctlyGuessed]);
 
+  const solvedGroups = useMemo(
+    () =>
+      correctlyGuessed.map((group) => ({
+        title: group.title,
+        words: [...group.words].map((id) => ({
+          id,
+          text: wordsById[id],
+        })),
+      })),
+    [correctlyGuessed, wordsById]
+  );
+
   const gameStatus: StatusType =
     remainingWords.length === 0
       ? Status.SOLVED
@@ -98,6 +114,7 @@ export function PuzzleView() {
 
   return (
     <>
+      <SolvedGroups groups={solvedGroups} />
       <Grid
         words={remainingWords}
         selectedIds={selectedIds}
