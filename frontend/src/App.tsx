@@ -8,7 +8,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<PuzzleEditor />} />
-        <Route path="/p/:id" element={<PuzzleView />} />
+        <Route path="/p/:id?" element={<PuzzleView />} />
       </Routes>
     </BrowserRouter>
   );

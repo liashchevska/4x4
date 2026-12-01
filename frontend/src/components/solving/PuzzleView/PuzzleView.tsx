@@ -45,10 +45,12 @@ export function PuzzleView() {
 
   useEffect(() => {
     setIsLoading(true);
+    setIsNotFound(false);
 
     if (!id) {
       setIsLoading(false);
-      return; // [add] handle missing id / redirect
+      setIsNotFound(true);
+      return;
     }
 
     const fetchPuzzle = async () => {
@@ -57,7 +59,10 @@ export function PuzzleView() {
         setWords(response.data.words);
       } catch (e) {
         if (axios.isAxiosError(e)) {
-          if (e.status === NOT_FOUND || e.status === UNPROCESSABLE_ENTITY) {
+          if (
+            e.response?.status === NOT_FOUND ||
+            e.response?.status === UNPROCESSABLE_ENTITY
+          ) {
             setIsNotFound(true);
           }
           console.log(e);
