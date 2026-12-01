@@ -9,7 +9,7 @@ export function SolvedGroups({ groups }: SolvedGroupsProps) {
     <>
       <div>
         {groups.map((group) => (
-          <SolvedGroup group={group} />
+          <SolvedGroup key={group.title} group={group} />
         ))}
       </div>
     </>
