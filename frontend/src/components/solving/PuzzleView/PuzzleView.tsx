@@ -12,11 +12,13 @@ import { useParams } from "react-router";
 import { Grid } from "../Grid";
 import { areSetsEqual } from "@/utils/utils";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
-import { MAX_MISTAKES } from "@/constants";
+import { MAX_MISTAKES, NOT_FOUND, UNPROCESSABLE_ENTITY } from "@/constants";
 import { SolvedGroups } from "../SolvedGroup";
+import { EntityNotFound } from "@/components/utility";
 
 export function PuzzleView() {
   const { id } = useParams();
+  const [isNotFound, setIsNotFound] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   const [words, setWords] = useState<Word[]>([]);
@@ -46,7 +48,7 @@ export function PuzzleView() {
 
     if (!id) {
       setIsLoading(false);
-      return; // [add] handle missing id
+      return; // [add] handle missing id / redirect
     }
 
     const fetchPuzzle = async () => {
@@ -55,7 +57,10 @@ export function PuzzleView() {
         setWords(response.data.words);
       } catch (e) {
         if (axios.isAxiosError(e)) {
-          console.log(e); // [add] handle 404 not found
+          if (e.status === NOT_FOUND || e.status === UNPROCESSABLE_ENTITY) {
+            setIsNotFound(true);
+          }
+          console.log(e);
         }
       } finally {
         setIsLoading(false);
@@ -112,6 +117,14 @@ export function PuzzleView() {
     }
   };
 
+  if (isLoading) {
+    return <p>loading</p>;
+  }
+
+  if (isNotFound) {
+    return <EntityNotFound />;
+  }
+
   return (
     <>
       <SolvedGroups groups={solvedGroups} />
@@ -131,7 +144,6 @@ export function PuzzleView() {
       {alreadyTried && <p>already tried this combo.</p>}
       <p>tries left: {MAX_MISTAKES - mistakeCount}</p>
       <p>status {gameStatus} </p>
-      {isLoading && <p>loading...</p>}
     </>
   );
 }

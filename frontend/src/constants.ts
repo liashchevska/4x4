@@ -1,8 +1,11 @@
 import type { GuessedGroup, Word } from "./types";
 
 export const GROUP_SIZE = 4;
-export const MAX_MISTAKES = 4
+export const MAX_MISTAKES = 4;
 // [add] error messages
+
+export const NOT_FOUND = 404;
+export const UNPROCESSABLE_ENTITY = 422;
 
 // Test fixtures
 export const words: Word[] = [
